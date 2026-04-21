@@ -183,66 +183,26 @@ export const TetriminoGroup: React.FC<TetriminoProps> = React.memo(({ type, posi
 interface AnimatedBlockProps {
   block: Block;
   color: string;
-  targetY: number;
-  onAnimationComplete?: () => void;
+  isExploding: boolean;
 }
 
-const AnimatedTetrimino: React.FC<AnimatedBlockProps> = React.memo(({ block, color, targetY, onAnimationComplete }) => {
+const AnimatedTetrimino: React.FC<AnimatedBlockProps> = React.memo(({ block, color, isExploding }) => {
   const meshRef = useRef<THREE.Group>(null);
-  const currentY = useRef(block.y);
-  const velocity = useRef(0);
-  const isAnimating = useRef(block.y !== targetY);
-  const hasCompleted = useRef(false);
-
-  useFrame((state, delta) => {
-    if (!meshRef.current || !isAnimating.current) return;
-
-    const targetPos = targetY;
-    const currentPos = currentY.current;
-    const distance = targetPos - currentPos;
-
-    if (Math.abs(distance) < 0.01) {
-      currentY.current = targetPos;
-      meshRef.current.position.y = targetPos;
-      isAnimating.current = false;
-      
-      if (!hasCompleted.current && onAnimationComplete) {
-        hasCompleted.current = true;
-        onAnimationComplete();
-      }
-      return;
-    }
-
-    const gravity = 15;
-    velocity.current += gravity * delta;
-    velocity.current = Math.min(velocity.current, 8);
-
-    const newY = currentY.current + velocity.current * delta;
-    
-    if (newY >= targetPos) {
-      currentY.current = targetPos;
-      meshRef.current.position.y = targetPos;
-      isAnimating.current = false;
-      
-      if (!hasCompleted.current && onAnimationComplete) {
-        hasCompleted.current = true;
-        onAnimationComplete();
-      }
-    } else {
-      currentY.current = newY;
-      meshRef.current.position.y = newY;
-    }
-  });
+  const [opacity, setOpacity] = useState(1);
+  const [scale, setScale] = useState(1);
 
   useEffect(() => {
-    if (block.y !== targetY) {
-      isAnimating.current = true;
-      hasCompleted.current = false;
+    if (isExploding) {
+      setOpacity(0);
+      setScale(0.5);
+    } else {
+      setOpacity(1);
+      setScale(1);
     }
-  }, [block.y, targetY]);
+  }, [isExploding]);
 
   return (
-    <group ref={meshRef} position={[block.x, currentY.current, block.z]}>
+    <group ref={meshRef} position={[block.x, block.y, block.z]} scale={[scale, scale, scale]}>
       <Box args={[0.95, 0.95, 0.95]} castShadow receiveShadow>
         <meshPhysicalMaterial 
           color={color}
@@ -254,102 +214,58 @@ const AnimatedTetrimino: React.FC<AnimatedBlockProps> = React.memo(({ block, col
           emissiveIntensity={0.15}
           reflectivity={0.8}
           envMapIntensity={1.2}
+          transparent
+          opacity={opacity}
         />
       </Box>
       <lineSegments>
         <edgesGeometry attach='geometry' args={[new BoxGeometry(0.95, 0.95, 0.95)]} />
-        <lineBasicMaterial attach='material' color='black' linewidth={2} />
+        <lineBasicMaterial attach='material' color='black' linewidth={2} transparent opacity={opacity} />
       </lineSegments>
-      <Sparkles 
-        count={5} 
-        scale={0.5} 
-        size={4} 
-        speed={0.5} 
-        opacity={0.6} 
-        color={color}
-      />
+      {!isExploding && (
+        <Sparkles 
+          count={5} 
+          scale={0.5} 
+          size={4} 
+          speed={0.5} 
+          opacity={0.6} 
+          color={color}
+        />
+      )}
     </group>
   );
 });
 
 /**
- * 已经下落的方块集合（带动画效果）
+ * 已经下落的方块集合
  */
-interface BlockData {
-  key: string;
-  block: Block;
-  color: string;
-  targetY: number;
-  originalY: number;
+interface TetriminoPileProps {
+  grid: (string | null)[][][];
+  clearingRows?: number[];
 }
 
-export const TetriminoPile: React.FC<{ grid: (string | null)[][][] }> = React.memo(({ grid }) => {
-  const [blocks, setBlocks] = useState<BlockData[]>([]);
-  const [isAnimating, setIsAnimating] = useState(false);
-  const pendingBlocksRef = useRef<BlockData[]>([]);
-  const gridRef = useRef(grid);
+export const TetriminoPile: React.FC<TetriminoPileProps> = React.memo(({ grid, clearingRows = [] }) => {
+  const clearingSet = new Set(clearingRows);
+  const tetrimino = [];
 
-  useEffect(() => {
-    gridRef.current = grid;
-  }, [grid]);
-
-  useEffect(() => {
-    const newBlocks: BlockData[] = [];
-    
-    for (let x = 0; x < grid.length; x++) {
-      for (let z = 0; z < grid[x].length; z++) {
-        let dropDistance = 0;
-        
-        for (let y = 0; y < grid[x][z].length; y++) {
-          const color = grid[x][z][y];
-          
-          if (color === null) {
-            dropDistance++;
-          } else {
-            const originalY = y;
-            const targetY = y - dropDistance;
-            
-            newBlocks.push({
-              key: `${x},${y},${z}`,
-              block: { 
-                x: x + 0.5, 
-                y: originalY + 0.5, 
-                z: z + 0.5 
-              },
-              color: color,
-              targetY: targetY + 0.5,
-              originalY: originalY
-            });
-          }
+  for (let x = 0; x < grid.length; x++) {
+    for (let z = 0; z < grid[x].length; z++) {
+      for (let y = 0; y < grid[x][z].length; y++) {
+        const color = grid[x][z][y];
+        if (color) {
+          const isExploding = clearingSet.has(y);
+          tetrimino.push(
+            <AnimatedTetrimino
+              key={`${x},${y},${z}`}
+              block={{ x: x + 0.5, y: y + 0.5, z: z + 0.5 }}
+              color={color}
+              isExploding={isExploding}
+            />
+          );
         }
       }
     }
+  }
 
-    const hasAnimation = newBlocks.some(b => Math.abs(b.block.y - b.targetY) > 0.01);
-    
-    if (hasAnimation) {
-      setIsAnimating(true);
-      pendingBlocksRef.current = newBlocks;
-    }
-
-    setBlocks(newBlocks);
-  }, [grid]);
-
-  const handleBlockAnimationComplete = () => {
-    setIsAnimating(false);
-  };
-
-  return (
-    <>
-      {blocks.map((blockData) => (
-        <AnimatedTetrimino
-          key={blockData.key}
-          block={blockData.block}
-          color={blockData.color}
-          targetY={blockData.targetY}
-          onAnimationComplete={handleBlockAnimationComplete}
-        />
-      ))}
-    </>
-  );
+  return <>{tetrimino}</>;
 });
