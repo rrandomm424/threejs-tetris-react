@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { Vector3 } from 'three';
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
-import { Html, OrbitControls, Environment, SoftShadows, BakeShadows, ContactShadows } from '@react-three/drei';
-import { Canvas, useFrame } from '@react-three/fiber';
+import { Html, OrbitControls, Environment, SoftShadows } from '@react-three/drei';
+import { Canvas } from '@react-three/fiber';
 
 import { CameraDirectionUpdater, ControlButton, MiniAxes, MobileControlGroup, ThreeSidedGrid, ExplosionParticles } from '@/components';
 import { Block, TetriminoGroup, TetriminoPile, TETRIMINOS, type TetriminoType } from '@/components/Tetrimino';
@@ -533,54 +533,64 @@ const Tetris: React.FC = () => {
 
                 {/* 其余信息 */}
                 <div className="game-canvas-right">
-                    <Canvas style={{ width: '100%', height: '100%' }}>
-                        <ambientLight />
-
-                        {gameStarted &&
-                            <Html position={[-0.75, 1.6, 0]} className="score-label">
+                    {gameStarted && (
+                        <div className="score-section">
+                            <div className="score-item">
+                                <h2 className="score-title">Score</h2>
+                                <h2 className="score-value">{score}</h2>
+                            </div>
+                            {highScore > 0 && (
                                 <div className="score-item">
-                                    <h2>Score</h2>
-                                    <h2>{score}</h2>
+                                    <h2 className="score-title">High</h2>
+                                    <h2 className="score-value">{highScore}</h2>
                                 </div>
-                                {highScore > 0 && (
-                                    <div className="score-item">
-                                        <h2>High</h2>
-                                        <h2>{highScore}</h2>
-                                    </div>
-                                )}
-                            </Html>
-                        }
+                            )}
+                        </div>
+                    )}
 
-                        {nextType && (
-                            <>
-                                <Html position={[-0.75, 0.55, 0]}>
-                                    <h2>Next</h2>
-                                </Html>
-                                <TetriminoGroup
-                                    position={[0.5, 0.4, 0]}
-                                    type={nextType}
-                                    blocks={TETRIMINOS[nextType].blocks}
-                                    scale={0.15}
-                                />
-                            </>
-                        )}
+                    {nextType && (
+                        <div className="next-section">
+                            <h2 className="next-title">Next</h2>
+                            <div className="next-preview">
+                                <Canvas style={{ width: '100%', height: '100%' }}>
+                                    <ambientLight intensity={1.5} />
+                                    <pointLight position={[5, 5, 5]} intensity={0.5} />
+                                    <TetriminoGroup
+                                        position={[0, 0, 0]}
+                                        type={nextType}
+                                        blocks={TETRIMINOS[nextType].blocks}
+                                        scale={0.12}
+                                    />
+                                </Canvas>
+                            </div>
+                        </div>
+                    )}
 
-                        <Html position={[-0.85, -0.25, 0]} className='instructions-label'>
-                            <ul>
-                                <li><strong>Drag:</strong> <span>Mouse</span></li>
-                                <li><strong>Rotate:</strong>
-                                    <ul>
-                                        <li><strong>X-axis:</strong> <span>Q</span></li>
-                                        <li><strong>Y-axis:</strong> <span>E</span></li>
-                                        <li><strong>Z-axis:</strong> <span>R</span></li>
-                                    </ul>
-                                </li>
-                                <li><strong>Drop:</strong> <span>Space</span></li>
-                            </ul>
-                        </Html>
+                    <div className="instructions-section">
+                        <h2 className="instructions-title">Controls</h2>
+                        <ul className="instructions-list">
+                            <li><strong>Drag:</strong> <span>Mouse</span></li>
+                            <li><strong>Rotate:</strong>
+                                <ul className="rotate-list">
+                                    <li><strong>X-axis:</strong> <span>Q</span></li>
+                                    <li><strong>Y-axis:</strong> <span>E</span></li>
+                                    <li><strong>Z-axis:</strong> <span>R</span></li>
+                                </ul>
+                            </li>
+                            <li><strong>Drop:</strong> <span>Space</span></li>
+                        </ul>
+                    </div>
 
-                        <MiniAxes position={[0, -2.75, 0]} direction={cameraDirection}/>
-                    </Canvas>
+                    {gameStarted && (
+                        <div className="axes-section">
+                            <div className="axes-preview">
+                                <Canvas style={{ width: '100%', height: '100%' }}>
+                                    <ambientLight intensity={1.5} />
+                                    <MiniAxes position={[0, 0, 0]} direction={cameraDirection}/>
+                                </Canvas>
+                            </div>
+                        </div>
+                    )}
                 </div>
 
                 <MobileControlGroup />

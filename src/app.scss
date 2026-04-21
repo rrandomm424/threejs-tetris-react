@@ -260,78 +260,109 @@ $color-border-glow: rgba(255, 107, 157, 0.5);
             margin: 0;
         }
 
-        .score-label {
+        .score-section {
             display: flex;
             gap: 15px;
             flex-shrink: 0;
             justify-content: center;
+            width: 100%;
 
             .score-item {
                 display: flex;
                 flex-direction: column;
                 align-items: center;
+                justify-content: center;
                 gap: 8px;
-                padding: 12px 18px;
+                padding: 15px 20px;
                 background: linear-gradient(180deg, rgba(255, 107, 157, 0.1) 0%, rgba(0, 212, 255, 0.05) 100%);
                 border: 1px solid rgba(255, 107, 157, 0.3);
-                border-radius: 10px;
+                border-radius: 12px;
+                flex: 1;
                 min-width: 100px;
 
-                h2:first-child {
+                .score-title {
                     color: $color-text-muted;
-                    font-size: 0.75em;
+                    font-size: 0.8em;
                     text-transform: uppercase;
                     letter-spacing: 2px;
+                    margin: 0;
                 }
 
-                h2:last-child {
+                .score-value {
                     color: $color-accent-yellow;
-                    font-size: 1.5em;
+                    font-size: 1.8em;
                     font-weight: bold;
                     text-shadow: 
                         0 0 10px rgba(255, 217, 61, 0.5);
+                    margin: 0;
                 }
             }
         }
 
         .next-section {
             flex-shrink: 0;
-            padding: 10px;
-            background: rgba(0, 212, 255, 0.05);
-            border: 1px solid rgba(0, 212, 255, 0.3);
-            border-radius: 10px;
             display: flex;
             flex-direction: column;
             align-items: center;
-            gap: 8px;
+            gap: 10px;
+            width: 100%;
+            padding: 15px;
+            background: rgba(0, 212, 255, 0.05);
+            border: 1px solid rgba(0, 212, 255, 0.3);
+            border-radius: 12px;
 
-            h2 {
+            .next-title {
                 color: $color-accent-cyan;
                 text-transform: uppercase;
-                letter-spacing: 2px;
-                font-size: 0.85em;
+                letter-spacing: 3px;
+                font-size: 0.9em;
+                margin: 0;
+            }
+
+            .next-preview {
+                width: 100%;
+                height: 120px;
+                border-radius: 8px;
+                overflow: hidden;
+                background: rgba(15, 15, 26, 0.5);
             }
         }
 
-        .instructions-label {
+        .instructions-section {
             flex: 1;
             min-height: 0;
-            color: $color-text-muted;
-            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            width: 100%;
+            padding: 15px;
             background: rgba(255, 255, 255, 0.02);
             border: 1px solid rgba(255, 255, 255, 0.1);
-            border-radius: 10px;
-            overflow-y: auto;
-            font-size: 0.8em;
+            border-radius: 12px;
+            overflow: hidden;
 
-            ul {
-                list-style-type: none;
-                padding-left: 0;
+            .instructions-title {
+                color: $color-accent-green;
+                text-transform: uppercase;
+                letter-spacing: 2px;
+                font-size: 0.85em;
                 margin: 0;
+                flex-shrink: 0;
+            }
+
+            .instructions-list {
+                list-style-type: none;
+                padding: 0;
+                margin: 0;
+                flex: 1;
+                min-height: 0;
+                overflow-y: auto;
+                color: $color-text-muted;
+                font-size: 0.85em;
 
                 li {
-                    margin: 8px 0;
-                    line-height: 1.5;
+                    margin: 10px 0;
+                    line-height: 1.6;
 
                     &>strong {
                         color: $color-accent-cyan;
@@ -339,33 +370,44 @@ $color-border-glow: rgba(255, 107, 157, 0.5);
                         letter-spacing: 1px;
                     }
 
-                    ul {
-                        margin-top: 5px;
-                        padding-left: 20px;
+                    .rotate-list {
+                        margin-top: 8px;
+                        padding-left: 25px;
+                        list-style-type: none;
 
                         li {
-                            margin: 5px 0;
+                            margin: 6px 0;
                             font-size: 0.95em;
                         }
                     }
                 }
-            }
 
-            span {
-                margin-left: 6px;
-                color: $color-accent-yellow;
-                font-weight: bold;
-                background: rgba(255, 217, 61, 0.1);
-                padding: 1px 6px;
-                border-radius: 3px;
-                border: 1px solid rgba(255, 217, 61, 0.3);
+                span {
+                    margin-left: 8px;
+                    color: $color-accent-yellow;
+                    font-weight: bold;
+                    background: rgba(255, 217, 61, 0.1);
+                    padding: 2px 8px;
+                    border-radius: 4px;
+                    border: 1px solid rgba(255, 217, 61, 0.3);
+                }
             }
         }
 
-        .axis-label {
-            color: $color-text-light;
-            text-align: center;
+        .axes-section {
             flex-shrink: 0;
+            width: 100%;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+
+            .axes-preview {
+                width: 100%;
+                height: 80px;
+                border-radius: 8px;
+                overflow: hidden;
+            }
         }
     }
 }
