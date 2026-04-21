@@ -3,13 +3,10 @@
 $color-game-bg: #0f0f1a;
 $color-game-bg-secondary: #1a1a2e;
 $color-game-title: #ff6b9d;
-$color-game-title-secondary: #c44569;
-$color-game-title-shadow: #632a3e;
 $color-accent-cyan: #00d4ff;
 $color-accent-pink: #ff6b9d;
 $color-accent-yellow: #ffd93d;
 $color-accent-green: #6bcb77;
-$color-accent-purple: #9b59b6;
 $color-text-light: #ffffff;
 $color-text-muted: #a0a0a0;
 $color-border-glow: rgba(255, 107, 157, 0.5);
@@ -29,15 +26,13 @@ $color-border-glow: rgba(255, 107, 157, 0.5);
     0%, 100% { 
         text-shadow: 
             0 0 10px $color-accent-pink,
-            0 0 20px $color-accent-pink,
-            0 0 30px $color-accent-pink;
+            0 0 20px $color-accent-pink;
     }
     50% { 
         text-shadow: 
             0 0 20px $color-accent-pink,
             0 0 40px $color-accent-pink,
-            0 0 60px $color-accent-pink,
-            0 0 80px $color-accent-cyan;
+            0 0 60px $color-accent-cyan;
     }
 }
 
@@ -50,8 +45,7 @@ $color-border-glow: rgba(255, 107, 157, 0.5);
     50% {
         box-shadow: 
             0 0 20px $color-border-glow,
-            0 0 40px rgba(0, 212, 255, 0.3),
-            inset 0 0 20px rgba(255, 107, 157, 0.15);
+            0 0 40px rgba(0, 212, 255, 0.3);
     }
 }
 
@@ -69,19 +63,19 @@ $color-border-glow: rgba(255, 107, 157, 0.5);
 .button-3d {
     cursor: pointer;
     border: 2px solid;
-    margin: 10px;
-    padding: 15px 25px;
+    margin: 8px;
+    padding: 12px 20px;
     color: white;
-    font-size: 14px;
+    font-size: 13px;
     font-weight: bold;
-    letter-spacing: 2px;
+    letter-spacing: 1.5px;
     border-radius: 8px;
     position: relative;
     transition: all 0.2s ease;
     outline: none;
     text-transform: uppercase;
     text-shadow: 0px 2px 4px rgba(0, 0, 0, 0.5);
-    width: 120px;
+    width: 110px;
     text-align: center;
     overflow: hidden;
     z-index: 1;
@@ -108,28 +102,32 @@ $color-border-glow: rgba(255, 107, 157, 0.5);
     }
 }
 
-.game-header {
-    position: absolute;
+#root {
     width: 100vw;
-    top: 15px;
-    left: 50%;
-    transform: translateX(-50%);
-    z-index: 10;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.game-header {
+    width: 100%;
+    flex-shrink: 0;
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 30px;
-    padding: 15px 30px;
+    gap: 20px;
+    padding: 10px 20px;
     background: linear-gradient(180deg, rgba(26, 26, 46, 0.95) 0%, rgba(15, 15, 26, 0.9) 100%);
     border-bottom: 2px solid $color-accent-pink;
     box-shadow: 
-        0 4px 30px rgba(255, 107, 157, 0.2),
-        inset 0 1px 0 rgba(255, 255, 255, 0.05);
+        0 4px 30px rgba(255, 107, 157, 0.2);
+    z-index: 10;
 
     .github-logo {
-        height: 50px;
-        width: 50px;
-        margin: 0 10px;
+        height: 40px;
+        width: 40px;
+        margin: 0 8px;
         border-radius: 50%;
         overflow: hidden;
         display: flex;
@@ -137,6 +135,7 @@ $color-border-glow: rgba(255, 107, 157, 0.5);
         justify-content: center;
         transition: all 0.3s ease;
         border: 2px solid transparent;
+        flex-shrink: 0;
 
         &:hover {
             border-color: $color-accent-cyan;
@@ -153,23 +152,24 @@ $color-border-glow: rgba(255, 107, 157, 0.5);
 
     .title-3d {
         margin: 0;
-        font-size: 2.8em;
+        font-size: 2em;
         font-weight: 900;
-        letter-spacing: 8px;
+        letter-spacing: 6px;
         background: linear-gradient(180deg, $color-accent-pink 0%, $color-accent-cyan 100%);
         -webkit-background-clip: text;
         -webkit-text-fill-color: transparent;
         background-clip: text;
         animation: glow-pulse 3s ease-in-out infinite;
-        position: relative;
         text-transform: uppercase;
+        white-space: nowrap;
     }
 
     .game-buttons-container {
         margin: 0;
         display: flex;
-        gap: 15px;
+        gap: 10px;
         z-index: 10;
+        flex-shrink: 0;
 
         .button-3d {
             border-color: rgba(255, 255, 255, 0.2);
@@ -185,11 +185,12 @@ $color-border-glow: rgba(255, 107, 157, 0.5);
 }
 
 .game-container {
+    flex: 1;
     display: flex;
-    width: 100vw;
-    height: 100vh;
+    width: 100%;
+    min-height: 0;
     justify-content: center;
-    align-items: center;
+    align-items: stretch;
     position: relative;
     background: 
         radial-gradient(ellipse at center, $color-game-bg-secondary 0%, $color-game-bg 70%),
@@ -201,6 +202,8 @@ $color-border-glow: rgba(255, 107, 157, 0.5);
             rgba(0, 212, 255, 0.03) 4px
         );
     overflow: hidden;
+    padding: 15px;
+    gap: 15px;
 
     &::before {
         content: '';
@@ -217,8 +220,9 @@ $color-border-glow: rgba(255, 107, 157, 0.5);
     }
 
     .game-canvas-left {
-        width: 45%;
-        height: 90%;
+        flex: 0 0 55%;
+        max-width: 55%;
+        height: 100%;
         position: relative;
         z-index: 2;
         border: 2px solid rgba(255, 107, 157, 0.3);
@@ -227,104 +231,98 @@ $color-border-glow: rgba(255, 107, 157, 0.5);
         animation: border-glow 4s ease-in-out infinite;
         background: rgba(15, 15, 26, 0.5);
         backdrop-filter: blur(5px);
+        min-height: 0;
     }
 
     .game-canvas-right {
-        position: relative;
-        top: 0;
-        width: 40%;
-        height: 90%;
+        flex: 1;
+        max-width: 400px;
+        min-width: 280px;
+        height: 100%;
         background: rgba(26, 26, 46, 0.8);
         border: 2px solid rgba(0, 212, 255, 0.3);
         border-radius: 15px;
-        padding: 20px;
-        margin-left: 20px;
+        padding: 15px;
         z-index: 2;
         backdrop-filter: blur(10px);
         box-shadow: 
-            0 10px 40px rgba(0, 0, 0, 0.3),
-            inset 0 1px 0 rgba(255, 255, 255, 0.05);
+            0 10px 40px rgba(0, 0, 0, 0.3);
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        min-height: 0;
+        overflow: hidden;
 
         h2 {
             color: $color-text-light;
-            font-size: 1.3em;
+            font-size: 1.1em;
             letter-spacing: 2px;
-            margin-bottom: 10px;
+            margin: 0;
         }
 
         .score-label {
             display: flex;
-            gap: 80px;
-            margin-bottom: 30px;
+            gap: 15px;
+            flex-shrink: 0;
+            justify-content: center;
 
             .score-item {
                 display: flex;
                 flex-direction: column;
                 align-items: center;
-                gap: 12px;
-                padding: 20px 30px;
+                gap: 8px;
+                padding: 12px 18px;
                 background: linear-gradient(180deg, rgba(255, 107, 157, 0.1) 0%, rgba(0, 212, 255, 0.05) 100%);
                 border: 1px solid rgba(255, 107, 157, 0.3);
-                border-radius: 12px;
-                transition: all 0.3s ease;
-
-                &:hover {
-                    transform: translateY(-3px);
-                    box-shadow: 0 5px 20px rgba(255, 107, 157, 0.2);
-                }
+                border-radius: 10px;
+                min-width: 100px;
 
                 h2:first-child {
                     color: $color-text-muted;
-                    font-size: 0.9em;
+                    font-size: 0.75em;
                     text-transform: uppercase;
-                    letter-spacing: 3px;
-                    margin-bottom: 0;
+                    letter-spacing: 2px;
                 }
 
                 h2:last-child {
                     color: $color-accent-yellow;
-                    font-size: 2em;
+                    font-size: 1.5em;
                     font-weight: bold;
                     text-shadow: 
-                        0 0 10px rgba(255, 217, 61, 0.5),
-                        0 0 20px rgba(255, 217, 61, 0.3);
-                    margin-bottom: 0;
+                        0 0 10px rgba(255, 217, 61, 0.5);
                 }
             }
         }
 
         .next-section {
-            margin-bottom: 30px;
-            padding: 20px;
+            flex-shrink: 0;
+            padding: 10px;
             background: rgba(0, 212, 255, 0.05);
             border: 1px solid rgba(0, 212, 255, 0.3);
-            border-radius: 12px;
+            border-radius: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
 
             h2 {
                 color: $color-accent-cyan;
-                text-align: center;
-                margin-bottom: 15px;
                 text-transform: uppercase;
-                letter-spacing: 3px;
-                font-size: 1em;
+                letter-spacing: 2px;
+                font-size: 0.85em;
             }
         }
 
         .instructions-label {
-            white-space: nowrap;
+            flex: 1;
+            min-height: 0;
             color: $color-text-muted;
-            padding: 20px;
+            padding: 10px;
             background: rgba(255, 255, 255, 0.02);
             border: 1px solid rgba(255, 255, 255, 0.1);
-            border-radius: 12px;
-
-            h3 {
-                color: $color-accent-green;
-                margin-bottom: 15px;
-                text-transform: uppercase;
-                letter-spacing: 2px;
-                font-size: 0.9em;
-            }
+            border-radius: 10px;
+            overflow-y: auto;
+            font-size: 0.8em;
 
             ul {
                 list-style-type: none;
@@ -332,9 +330,8 @@ $color-border-glow: rgba(255, 107, 157, 0.5);
                 margin: 0;
 
                 li {
-                    margin: 12px 0;
-                    font-size: 0.85em;
-                    line-height: 1.6;
+                    margin: 8px 0;
+                    line-height: 1.5;
 
                     &>strong {
                         color: $color-accent-cyan;
@@ -343,25 +340,24 @@ $color-border-glow: rgba(255, 107, 157, 0.5);
                     }
 
                     ul {
-                        margin-top: 8px;
-                        padding-left: 25px;
+                        margin-top: 5px;
+                        padding-left: 20px;
 
                         li {
-                            margin: 8px 0;
-                            font-size: 0.9em;
+                            margin: 5px 0;
+                            font-size: 0.95em;
                         }
                     }
                 }
             }
 
             span {
-                font-size: 1.1em;
-                margin-left: 8px;
+                margin-left: 6px;
                 color: $color-accent-yellow;
                 font-weight: bold;
                 background: rgba(255, 217, 61, 0.1);
-                padding: 2px 8px;
-                border-radius: 4px;
+                padding: 1px 6px;
+                border-radius: 3px;
                 border: 1px solid rgba(255, 217, 61, 0.3);
             }
         }
@@ -369,6 +365,7 @@ $color-border-glow: rgba(255, 107, 157, 0.5);
         .axis-label {
             color: $color-text-light;
             text-align: center;
+            flex-shrink: 0;
         }
     }
 }
@@ -380,37 +377,34 @@ $color-border-glow: rgba(255, 107, 157, 0.5);
     transform: translate(-50%, -50%);
     z-index: 100;
     background: linear-gradient(135deg, rgba(26, 26, 46, 0.98) 0%, rgba(15, 15, 26, 0.98) 100%);
-    padding: 50px 80px;
+    padding: 40px 60px;
     border-radius: 20px;
     border: 3px solid $color-accent-pink;
     box-shadow: 
-        0 20px 60px rgba(255, 107, 157, 0.4),
-        0 0 100px rgba(255, 107, 157, 0.2),
-        inset 0 1px 0 rgba(255, 255, 255, 0.1);
+        0 20px 60px rgba(255, 107, 157, 0.4);
     text-align: center;
     animation: float 3s ease-in-out infinite;
 
     h1 {
-        font-size: 2.5em;
+        font-size: 2em;
         color: $color-accent-pink;
-        margin-bottom: 20px;
+        margin-bottom: 15px;
         text-transform: uppercase;
         letter-spacing: 5px;
         text-shadow: 
-            0 0 20px $color-accent-pink,
-            0 0 40px $color-accent-pink;
+            0 0 20px $color-accent-pink;
     }
 
     .game-over-score {
         color: $color-text-muted;
-        font-size: 1.2em;
-        margin-bottom: 10px;
+        font-size: 1em;
+        margin-bottom: 8px;
         letter-spacing: 2px;
     }
 
     .game-over-score-value {
         color: $color-accent-yellow;
-        font-size: 2em;
+        font-size: 1.8em;
         font-weight: bold;
         text-shadow: 
             0 0 10px rgba(255, 217, 61, 0.5);
@@ -418,8 +412,8 @@ $color-border-glow: rgba(255, 107, 157, 0.5);
 
     .new-high-score {
         color: $color-accent-green;
-        font-size: 1.2em;
-        margin-top: 15px;
+        font-size: 1em;
+        margin-top: 12px;
         letter-spacing: 3px;
         text-transform: uppercase;
         animation: score-pulse 1s ease-in-out infinite;
@@ -428,28 +422,31 @@ $color-border-glow: rgba(255, 107, 157, 0.5);
 
 .mobile-buttons-group {
     position: absolute;
-    bottom: 30px;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
     z-index: 20;
 
     .mobile-button-row {
         display: flex;
         justify-content: center;
-        margin: 8px 0;
-        gap: 12px;
+        margin: 6px 0;
+        gap: 10px;
     }
 
     .button-3d {
-        width: 55px;
-        height: 55px;
-        font-size: 14px;
+        width: 48px;
+        height: 48px;
+        font-size: 12px;
         padding: 0;
         display: flex;
         align-items: center;
         justify-content: center;
-        border-radius: 12px;
+        border-radius: 10px;
         background: linear-gradient(180deg, rgba(255, 255, 255, 0.15) 0%, rgba(255, 255, 255, 0.05) 100%);
         border: 2px solid rgba(255, 107, 157, 0.4);
         backdrop-filter: blur(10px);
+        margin: 4px;
 
         &:active {
             background: linear-gradient(180deg, rgba(255, 107, 157, 0.3) 0%, rgba(255, 107, 157, 0.1) 100%);
@@ -459,8 +456,8 @@ $color-border-glow: rgba(255, 107, 157, 0.5);
 
     .space-row {
         .button-3d {
-            width: 130px;
-            height: 55px;
+            width: 120px;
+            height: 48px;
         }
     }
 }
@@ -471,7 +468,7 @@ $color-border-glow: rgba(255, 107, 157, 0.5);
     left: 0;
     width: 100%;
     height: 100%;
-    background: rgba(15, 15, 26, 0.8);
+    background: rgba(15, 15, 26, 0.85);
     backdrop-filter: blur(10px);
     z-index: 50;
     display: flex;
@@ -481,42 +478,41 @@ $color-border-glow: rgba(255, 107, 157, 0.5);
 
     h2 {
         color: $color-accent-cyan;
-        font-size: 3em;
+        font-size: 2.5em;
         text-transform: uppercase;
-        letter-spacing: 10px;
+        letter-spacing: 8px;
         text-shadow: 
-            0 0 20px $color-accent-cyan,
-            0 0 40px $color-accent-cyan;
-        margin-bottom: 30px;
+            0 0 20px $color-accent-cyan;
+        margin-bottom: 25px;
     }
 
     .pause-hint {
         color: $color-text-muted;
-        font-size: 1.2em;
-        letter-spacing: 3px;
+        font-size: 1em;
+        letter-spacing: 2px;
     }
 }
 
-@media (max-width: 768px) {
-    .game-header {
-        gap: 10px;
-        padding: 10px 15px;
-        flex-wrap: wrap;
+@media (max-width: 1200px) {
+    .game-container {
+        .game-canvas-left {
+            flex: 0 0 50%;
+            max-width: 50%;
+        }
+    }
+}
 
+@media (max-width: 900px) {
+    .game-header {
         .title-3d {
             font-size: 1.5em;
-            letter-spacing: 3px;
+            letter-spacing: 4px;
         }
 
         .game-buttons-container {
-            position: relative;
-            left: 0;
-            flex-direction: row;
-            gap: 8px;
-
             .button-3d {
                 width: 90px;
-                padding: 10px 15px;
+                padding: 10px 12px;
                 font-size: 11px;
                 letter-spacing: 1px;
             }
@@ -525,65 +521,151 @@ $color-border-glow: rgba(255, 107, 157, 0.5);
 
     .game-container {
         flex-direction: column;
-        padding-top: 120px;
+        padding: 10px;
+        gap: 10px;
 
         .game-canvas-left {
-            width: 95% !important;
-            height: 50% !important;
-            margin: 10px auto;
-            transform: none !important;
+            flex: 1;
+            width: 100% !important;
+            max-width: 100%;
+            min-height: 50%;
         }
 
         .game-canvas-right {
-            width: 95% !important;
-            height: auto !important;
-            top: 0;
-            margin: 10px auto;
-            transform: none !important;
-            padding: 15px;
+            flex: 0 0 auto;
+            width: 100% !important;
+            max-width: 100%;
+            max-height: 40%;
+            flex-direction: row;
+            flex-wrap: wrap;
+            align-items: stretch;
+            padding: 10px;
+            gap: 10px;
 
             .score-label {
-                gap: 20px;
-                justify-content: center;
-                flex-wrap: wrap;
+                flex: 1;
+                min-width: 200px;
 
                 .score-item {
-                    padding: 15px 20px;
+                    padding: 10px 15px;
+                    min-width: 80px;
                 }
             }
 
+            .next-section {
+                flex: 0 0 150px;
+            }
+
             .instructions-label {
-                margin-top: 0;
-                padding: 15px;
+                flex: 1;
+                min-width: 250px;
+                max-height: 120px;
             }
         }
     }
-
-    .mobile-buttons-group {
-        bottom: 15px;
-    }
 }
 
-@media (max-width: 480px) {
+@media (max-width: 600px) {
     .game-header {
+        flex-wrap: wrap;
+        gap: 8px;
+        padding: 8px 15px;
+
         .title-3d {
             font-size: 1.2em;
+            letter-spacing: 3px;
+            order: 1;
         }
 
         .github-logo {
-            height: 40px;
-            width: 40px;
+            height: 35px;
+            width: 35px;
+            order: 0;
+        }
+
+        .game-buttons-container {
+            order: 2;
+            width: 100%;
+            justify-content: center;
+
+            .button-3d {
+                width: 80px;
+                padding: 8px 10px;
+                font-size: 10px;
+            }
         }
     }
 
     .game-container {
-        padding-top: 100px;
+        .game-canvas-right {
+            flex-direction: column;
+            flex-wrap: nowrap;
+            max-height: none;
+
+            .score-label {
+                min-width: auto;
+                gap: 10px;
+            }
+
+            .next-section {
+                flex: 0 0 auto;
+                width: 100%;
+            }
+
+            .instructions-label {
+                min-width: auto;
+                max-height: 100px;
+            }
+        }
+    }
+
+    .game-over-container {
+        padding: 25px 35px;
+
+        h1 {
+            font-size: 1.5em;
+            letter-spacing: 3px;
+        }
+    }
+}
+
+@media (max-height: 600px) {
+    .game-header {
+        padding: 5px 15px;
+
+        .title-3d {
+            font-size: 1.3em;
+            letter-spacing: 3px;
+        }
+
+        .github-logo {
+            height: 35px;
+            width: 35px;
+        }
+
+        .game-buttons-container {
+            .button-3d {
+                padding: 8px 12px;
+                font-size: 11px;
+            }
+        }
+    }
+
+    .game-container {
+        padding: 8px;
+        gap: 8px;
 
         .game-canvas-right {
+            padding: 8px;
+            gap: 8px;
+
             .score-label {
                 .score-item {
+                    padding: 8px 12px;
+                    gap: 5px;
+
                     h2:last-child {
-                        font-size: 1.5em;
+                        font-size: 1.2em;
                     }
                 }
             }

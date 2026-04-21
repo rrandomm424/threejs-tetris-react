@@ -39,7 +39,8 @@ const Tetris: React.FC = () => {
         return initialState;
     });
     
-    const [clearingRows, setClearingRows] = useState<Map<number, string>>(new Map());
+    const [explodingRows, setExplodingRows] = useState<Map<number, string>>(new Map());
+    const [isClearing, setIsClearing] = useState(false);
 
     const controlsRef = useRef<OrbitControlsImpl | null>(null);
     const fallIntervalRef = useRef<number | undefined>();
@@ -163,6 +164,8 @@ const Tetris: React.FC = () => {
 
     // 添加当前方块到已下落的方块集合
     const addBlockToGrid = (blocksPosition: Block[], color: string) => {
+        if (isClearing) return;
+
         const newGridState = [...gridState];
 
         for (const block of blocksPosition) {
@@ -177,21 +180,22 @@ const Tetris: React.FC = () => {
 
         const fullRows: number[] = [];
         for (let y = 0; y < 12; y++) {
-            if (isRowFull(y)) {
+            if (isRowFull(newGridState, y)) {
                 fullRows.push(y);
             }
         }
         
         if (fullRows.length > 0) {
-            triggerRowClearing(fullRows);
-        }
-
-        // 检查顶层是否已满
-        for (let x = 0; x < 6; x++) {
-            for (let z = 0; z < 6; z++) {
-                if (newGridState[x][z][11] !== null) {
-                    setGameOver(true);
-                    break;
+            setIsClearing(true);
+            triggerExplosion(fullRows, newGridState);
+        } else {
+            // 检查顶层是否已满
+            for (let x = 0; x < 6; x++) {
+                for (let z = 0; z < 6; z++) {
+                    if (newGridState[x][z][11] !== null) {
+                        setGameOver(true);
+                        break;
+                    }
                 }
             }
         }
@@ -280,10 +284,10 @@ const Tetris: React.FC = () => {
     };
 
     // 检查某一行是否已满
-    const isRowFull = (y: number): boolean => {
+    const isRowFull = (grid: (string | null)[][][], y: number): boolean => {
         for (let x = 0; x < 6; x++) {
             for (let z = 0; z < 6; z++) {
-                if (gridState[x][z][y] === null) {
+                if (grid[x][z][y] === null) {
                     return false;
                 }
             }
@@ -292,68 +296,100 @@ const Tetris: React.FC = () => {
     };
 
     // 获取某一行的主要颜色
-    const getRowColor = (y: number): string => {
+    const getRowColor = (grid: (string | null)[][][], y: number): string => {
         for (let x = 0; x < 6; x++) {
             for (let z = 0; z < 6; z++) {
-                if (gridState[x][z][y] !== null) {
-                    return gridState[x][z][y]!;
+                if (grid[x][z][y] !== null) {
+                    return grid[x][z][y]!;
                 }
             }
         }
         return '#ffffff';
     };
 
-    // 触发行消除的爆炸效果
-    const triggerRowClearing = (fullRows: number[]) => {
+    // 触发爆炸效果
+    const triggerExplosion = (fullRows: number[], grid: (string | null)[][][]) => {
         if (fullRows.length === 0) return;
         
-        const newClearingRows = new Map<number, string>();
+        const newExplodingRows = new Map<number, string>();
         fullRows.forEach(y => {
-            newClearingRows.set(y, getRowColor(y));
+            newExplodingRows.set(y, getRowColor(grid, y));
         });
-        setClearingRows(newClearingRows);
+        setExplodingRows(newExplodingRows);
     };
 
-    // 清空已满的一行（实际执行清除）
-    const performClearRow = (y: number) => {
-        const newGridState = [...gridState];
-        for (let i = y; i < 11; i++) {
-            for (let x = 0; x < 6; x++) {
-                for (let z = 0; z < 6; z++) {
-                    newGridState[x][z][i] = newGridState[x][z][i + 1];
+    // 实际清除行并让上方方块下落
+    const performClearRows = (rowsToClear: number[]) => {
+        if (rowsToClear.length === 0) {
+            setIsClearing(false);
+            return;
+        }
+
+        const sortedRows = [...rowsToClear].sort((a, b) => b - a);
+        
+        setGridState(prevGrid => {
+            const newGrid = prevGrid.map(xLayer => xLayer.map(zLayer => [...zLayer]));
+            
+            sortedRows.forEach(clearedY => {
+                for (let i = clearedY; i < 11; i++) {
+                    for (let x = 0; x < 6; x++) {
+                        for (let z = 0; z < 6; z++) {
+                            newGrid[x][z][i] = newGrid[x][z][i + 1];
+                        }
+                    }
                 }
-            }
-        }
-        for (let x = 0; x < 6; x++) {
-            for (let z = 0; z < 6; z++) {
-                newGridState[x][z][11] = null;
-            }
-        }
-        setGridState(newGridState);
-        setScore(prevScore => prevScore + 10);
+                for (let x = 0; x < 6; x++) {
+                    for (let z = 0; z < 6; z++) {
+                        newGrid[x][z][11] = null;
+                    }
+                }
+            });
+
+            setScore(prevScore => prevScore + sortedRows.length * 10);
+
+            setTimeout(() => {
+                const newFullRows: number[] = [];
+                for (let y = 0; y < 12; y++) {
+                    if (isRowFull(newGrid, y)) {
+                        newFullRows.push(y);
+                    }
+                }
+
+                if (newFullRows.length > 0) {
+                    triggerExplosion(newFullRows, newGrid);
+                } else {
+                    setIsClearing(false);
+                    let shouldGameOver = false;
+                    for (let x = 0; x < 6; x++) {
+                        for (let z = 0; z < 6; z++) {
+                            if (newGrid[x][z][11] !== null) {
+                                shouldGameOver = true;
+                                break;
+                            }
+                        }
+                    }
+                    if (shouldGameOver) {
+                        setGameOver(true);
+                    }
+                }
+            }, 100);
+
+            return newGrid;
+        });
     };
 
     // 处理爆炸效果完成
     const handleExplosionComplete = (rowY: number) => {
-        setClearingRows(prev => {
+        setExplodingRows(prev => {
             const newMap = new Map(prev);
             newMap.delete(rowY);
             
             if (newMap.size === 0) {
+                const clearedRows: number[] = [];
+                prev.forEach((_, y) => clearedRows.push(y));
                 setTimeout(() => {
-                    const fullRows: number[] = [];
-                    for (let y = 0; y < 12; y++) {
-                        if (isRowFull(y)) {
-                            fullRows.push(y);
-                        }
-                    }
-                    
-                    if (fullRows.length > 0) {
-                        fullRows.sort((a, b) => b - a).forEach(y => {
-                            performClearRow(y);
-                        });
-                    }
-                }, 100);
+                    performClearRows(clearedRows);
+                }, 200);
             }
             
             return newMap;
@@ -481,9 +517,9 @@ const Tetris: React.FC = () => {
                         {currType && position && blocks && (
                             <TetriminoGroup position={position} type={currType} blocks={blocks} />
                         )}
-                        <TetriminoPile grid={gridState} />
+                        <TetriminoPile grid={gridState} clearingRows={Array.from(explodingRows.keys())} />
                         
-                        {Array.from(clearingRows.entries()).map(([y, color]) => (
+                        {Array.from(explodingRows.entries()).map(([y, color]) => (
                             <ExplosionParticles
                                 key={y}
                                 position={[2.5, y + 0.5, 2.5]}
